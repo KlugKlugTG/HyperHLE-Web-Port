@@ -54,7 +54,6 @@ jobs:
           workspaces: |
             .
             src/cpu/arm_interp
-
       - name: Build (wasm32-emscripten)
         run: |
           source emsdk_env.sh 2>/dev/null || true
