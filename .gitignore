@@ -38,7 +38,8 @@ DUMP.txt
 
 # Local debug junk
 *.log
-HyperHLE_apps/
+/HyperHLE_apps/*
+!/HyperHLE_apps/README.txt
 target/
 *.ipa
 touchHLE_pvrtc_cache/
