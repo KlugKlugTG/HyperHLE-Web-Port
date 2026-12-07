@@ -49,3 +49,8 @@ xcuserdata/
 *.xcuserstate
 web/webdemo/dist
 node_modules
+vendor/openal-soft
+vendor/libxml2
+vendor/stb
+vendor/SDL
+vendor/dynarmic
