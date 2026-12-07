@@ -29,7 +29,7 @@ jobs:
       - name: Fetch vendored submodules
         run: |
           git clone --depth 1 https://github.com/nothings/stb.git vendor/stb
-          git clone --depth 1 https://github.com/kcat/openal-soft.git vendor/openal-soft
+          git clone --depth 1 --branch 1.22.2 https://github.com/kcat/openal-soft.git vendor/openal-soft
           git clone --depth 1 --branch v2.14.6 https://github.com/GNOME/libxml2.git vendor/libxml2
           python3 -c "import pathlib; p = pathlib.Path('vendor/libxml2/CMakeLists.txt'); s = p.read_text(); s = s.replace('cmake_dependent_option(\n    LIBXML2_WITH_ZLIB \"Use libz\" OFF\n    \"NOT LIBXML2_WITH_LEGACY\" ON)', 'option(LIBXML2_WITH_ZLIB \"Use libz\" OFF)'); p.write_text(s)"
           git clone --filter=blob:none https://github.com/libsdl-org/SDL.git /tmp/sdl-full >/dev/null && git -C /tmp/sdl-full checkout 07d0f51fa292895443f563f0cbde4cb3802d87fa >/dev/null && mkdir -p vendor/SDL && git --git-dir=/tmp/sdl-full/.git --work-tree=vendor/SDL checkout -f HEAD -- . 2>/dev/null || true
