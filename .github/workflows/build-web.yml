@@ -1,0 +1,76 @@
+name: Build web port
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/build-web.yml", "src/**", "Cargo.toml", "Cargo.lock", "web/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+
+      - uses: actions/checkout@v4
+
+      - name: Fetch vendored submodules
+        run: |
+          git clone --depth 1 https://github.com/nothings/stb.git vendor/stb
+          git clone --depth 1 https://github.com/kcat/openal-soft.git vendor/openal-soft
+          git clone --depth 1 https://github.com/GNOME/libxml2.git vendor/libxml2
+          git clone --depth 1 --branch 07d0f51fa292895443f563f0cbde4cb3802d87fa https://github.com/libsdl-org/SDL.git vendor/SDL
+          git clone --depth 1 https://github.com/KlugKlugTG/dynarmic.git vendor/dynarmic
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-emscripten
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.68
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            src/cpu/arm_interp
+
+      - name: Build (wasm32-emscripten)
+        run: |
+          source emsdk_env.sh 2>/dev/null || true
+          cargo build --release --target wasm32-unknown-emscripten
+
+      - name: Assemble site
+        run: |
+          mkdir -p dist
+          cp web/webdemo/index.html web/webdemo/style.css web/webdemo/app.js dist/
+          cp target/wasm32-unknown-emscripten/release/touchHLE.js dist/
+          cp target/wasm32-unknown-emscripten/release/touchHLE.wasm dist/
+          cp target/wasm32-unknown-emscripten/release/touchHLE.data dist/ 2>/dev/null || true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
