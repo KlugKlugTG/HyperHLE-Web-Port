@@ -2976,7 +2976,7 @@ fn xmlMemoryDump(_env: &mut Environment) -> i32 {
     // libxml2's allocation tracker is a no-op unless xmlMemSetup() was
     // called by the embedder; we forward the call verbatim so the guest
     // observes the same return value (typically 0) as on iPhone OS.
-    unsafe { xml::xmlMemoryDump() }
+    unsafe { xml::xmlMemoryDump(); 0 }
 }
 
 /// `int xmlInitMemory(void)` — initialises libxml2's allocator
