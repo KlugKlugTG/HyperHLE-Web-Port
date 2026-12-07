@@ -283,7 +283,7 @@ extern "C" {
     pub fn xmlFree(ptr: *mut c_void);
     #[link_name = "hxml_malloc"]
     pub fn xmlMalloc(size: usize) -> *mut c_void;
-    pub fn xmlMemoryDump() -> c_int;
+    pub fn xmlMemoryDump();
     /// `xmlInitMemory(void)` — initialises libxml2's allocator override
     /// table. Deprecated upstream (the runtime now initialises lazily),
     /// but apps built against older libxml2 still call it.
@@ -416,9 +416,9 @@ extern "C" {
     pub fn xmlDocCopyNode(node: *mut xmlNode, doc: *mut xmlDoc, recursive: c_int) -> *mut xmlNode;
     pub fn xmlReplaceNode(old: *mut xmlNode, cur: *mut xmlNode) -> *mut xmlNode;
     pub fn xmlNodeSetName(cur: *mut xmlNode, name: *const xmlChar);
-    pub fn xmlNodeSetContent(cur: *mut xmlNode, content: *const xmlChar);
+    pub fn xmlNodeSetContent(cur: *mut xmlNode, content: *const xmlChar) -> c_int;
     pub fn xmlNodeSetContentLen(cur: *mut xmlNode, content: *const xmlChar, len: c_int);
-    pub fn xmlNodeAddContent(cur: *mut xmlNode, content: *const xmlChar);
+    pub fn xmlNodeAddContent(cur: *mut xmlNode, content: *const xmlChar) -> c_int;
     pub fn xmlNodeAddContentLen(cur: *mut xmlNode, content: *const xmlChar, len: c_int);
     pub fn xmlNodeGetContent(cur: *mut xmlNode) -> *mut xmlChar;
     pub fn xmlNodeDump(

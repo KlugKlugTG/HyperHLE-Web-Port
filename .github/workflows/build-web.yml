@@ -43,6 +43,12 @@ jobs:
         with:
           version: 3.1.68
 
+      - name: Patch wasm-opt (strip Rust target_features)
+        run: |
+          mv "$EMSDK/upstream/bin/wasm-opt" "$EMSDK/upstream/bin/wasm-opt-real"
+          cp "$GITHUB_WORKSPACE/ci/wasm-opt-shim.sh" "$EMSDK/upstream/bin/wasm-opt"
+          chmod +x "$EMSDK/upstream/bin/wasm-opt"
+
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
