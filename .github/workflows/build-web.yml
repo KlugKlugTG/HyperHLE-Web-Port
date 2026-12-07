@@ -51,6 +51,7 @@ jobs:
       - name: Build (wasm32-emscripten)
         run: |
           source emsdk_env.sh 2>/dev/null || true
+          export CMAKE_POLICY_VERSION_MINIMUM=3.5
           cargo build --release --target wasm32-unknown-emscripten
 
       - name: Assemble site
