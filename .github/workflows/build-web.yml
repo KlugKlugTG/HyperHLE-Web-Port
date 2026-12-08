@@ -58,10 +58,17 @@ jobs:
           workspaces: |
             .
             src/cpu/arm_interp
+      - name: Install emcc wrapper (drop -fwasm-exceptions)
+        run: |
+          cp ci/emcc-wrap.sh "$HOME/emcc-wrap.sh"
+          chmod +x "$HOME/emcc-wrap.sh"
+
       - name: Build (wasm32-emscripten)
         run: |
           source "$HOME/emsdk/emsdk_env.sh"
           export CMAKE_POLICY_VERSION_MINIMUM=3.5
+          export EMCC_REAL="$HOME/emsdk/upstream/emscripten/emcc"
+          export CARGO_TARGET_WASM32_UNKNOWN_EMSCRIPTEN_LINKER="$HOME/emcc-wrap.sh"
           cargo build --release --target wasm32-unknown-emscripten
 
       - name: Assemble site
