@@ -47,28 +47,24 @@ jobs:
           ./emsdk activate 3.1.68
           echo "EMSDK=$HOME/emsdk" >> "$GITHUB_ENV"
 
-      - name: Patch wasm-opt (strip Rust target_features)
+      - name: Upgrade binaryen (3.1.68 ships 119, which aborts Asyncify on exception payloads)
         run: |
-          mv "$EMSDK/upstream/bin/wasm-opt" "$EMSDK/upstream/bin/wasm-opt-real"
-          cp "$GITHUB_WORKSPACE/ci/wasm-opt-shim.sh" "$EMSDK/upstream/bin/wasm-opt"
+          curl -fsSL -o /tmp/binaryen.tar.gz \
+            https://github.com/WebAssembly/binaryen/releases/download/version_121/binaryen-version_121-x86_64-linux.tar.gz
+          tar -xzf /tmp/binaryen.tar.gz -C /tmp
+          cp /tmp/binaryen-version_121/bin/wasm-opt "$EMSDK/upstream/bin/wasm-opt"
           chmod +x "$EMSDK/upstream/bin/wasm-opt"
+          "$EMSDK/upstream/bin/wasm-opt" --version
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
             .
             src/cpu/arm_interp
-      - name: Install emcc wrapper (drop -fwasm-exceptions)
-        run: |
-          cp ci/emcc-wrap.sh "$HOME/emcc-wrap.sh"
-          chmod +x "$HOME/emcc-wrap.sh"
-
       - name: Build (wasm32-emscripten)
         run: |
           source "$HOME/emsdk/emsdk_env.sh"
           export CMAKE_POLICY_VERSION_MINIMUM=3.5
-          export EMCC_REAL="$HOME/emsdk/upstream/emscripten/emcc"
-          export CARGO_TARGET_WASM32_UNKNOWN_EMSCRIPTEN_LINKER="$HOME/emcc-wrap.sh"
           cargo build --release --target wasm32-unknown-emscripten
 
       - name: Assemble site
@@ -77,7 +73,7 @@ jobs:
           cp -r web/webdemo/. dist/
           cp target/wasm32-unknown-emscripten/release/touchHLE.js dist/
           cp target/wasm32-unknown-emscripten/release/touchHLE.wasm dist/
-          cp target/wasm32-unknown-emscripten/release/touchHLE.data dist/ 2>/dev/null || true
+          cp target/wasm32-unknown-emscripten/release/touchHLE.data dist/
           ls -la dist/
 
       - uses: actions/upload-pages-artifact@v3
