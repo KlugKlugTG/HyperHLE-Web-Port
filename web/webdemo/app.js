@@ -146,7 +146,7 @@ function runApp(name, data, auto) {
   setTimeout(() => {
     // Emscripten passes these straight to main(argc, argv); argv[0] is the
     // program name and gets skipped, so lead with a dummy.
-    module.callMain(["app", "--fix-texture-min-filter", fsPath]);
+    module.callMain(["--fix-texture-min-filter", fsPath]);
     setStatus("");
   }, 50);
   restartBtn.hidden = false;
