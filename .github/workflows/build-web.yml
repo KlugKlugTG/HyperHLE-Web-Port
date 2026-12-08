@@ -1,9 +1,6 @@
 name: Build web port
 
 on:
-  push:
-    branches: [main]
-    paths: [".github/workflows/build-web.yml", "src/**", "Cargo.toml", "Cargo.lock", "web/**"]
   workflow_dispatch:
 
 permissions:
