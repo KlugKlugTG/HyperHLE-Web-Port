@@ -161,7 +161,7 @@ a:hover { text-decoration: underline; }
 .stage-idle img { opacity: 0.55; }
 .stage-idle p { margin: 0; font-size: 14.5px; max-width: 300px; }
 
-#canvas { display: block; height: 100%; width: auto; max-width: 100%; background: #000; }
+#canvas { display: block; max-width: 100%; max-height: 100%; background: #000; }
 
 .stage-status {
   position: absolute; left: 0; right: 0; bottom: 12px;

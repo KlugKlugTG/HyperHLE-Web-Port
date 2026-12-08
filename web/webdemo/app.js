@@ -234,16 +234,12 @@ forgetAllBtn.addEventListener("click", async () => {
 });
 // --- stage sizing ---------------------------------------------------------
 function layoutStage() {
-  const w = canvas.width, h = canvas.height;
-  if (!w || !h) return;
-  // Fit the app's resolution into the stage; keep whole-number scales crisp
-  // when they are close, smooth otherwise.
-  const fit = Math.min((stage.clientWidth - 16) / w, (stage.clientHeight - 16) / h);
-  const scale = Math.max(fit, 0.2);
-  canvas.style.width = `${w * scale}px`;
-  canvas.style.height = `${h * scale}px`;
-  const screenScale = scale * devicePixelRatio;
-  stage.classList.toggle("smooth", Math.abs(screenScale - Math.round(screenScale)) > 0.02);
+  // The canvas keeps its intrinsic (framebuffer) size and CSS caps it to the
+  // stage with max-width/max-height, so nothing needs to be recomputed here.
+  // Do NOT write CSS width/height: the SDL layer copies the CSS size back into
+  // the canvas bitmap, and the framebuffer shrinks on every layout pass.
+  const scale = (canvas.clientWidth * devicePixelRatio) / (canvas.width || 1);
+  stage.classList.toggle("smooth", Math.abs(scale - Math.round(scale)) > 0.02);
 }
 fullscreenBtn.addEventListener("click", async () => {
   if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
