@@ -74,10 +74,11 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p dist
-          cp web/webdemo/index.html web/webdemo/style.css web/webdemo/app.js dist/
+          cp -r web/webdemo/. dist/
           cp target/wasm32-unknown-emscripten/release/touchHLE.js dist/
           cp target/wasm32-unknown-emscripten/release/touchHLE.wasm dist/
           cp target/wasm32-unknown-emscripten/release/touchHLE.data dist/ 2>/dev/null || true
+          ls -la dist/
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -79,7 +79,7 @@ async function bootModule() {
   setStatus("Loading engine…");
   module = await createTouchHLE({
     canvas,
-    locateFile: (file) => `dist/${file}`,
+    locateFile: (file) => file,
     print: log,
     printErr: log,
     // Old MPEG-4 Part 2 movies can't be decoded by browsers; resolving with
